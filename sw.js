@@ -33,6 +33,10 @@ self.addEventListener("message", (e) => {
       await (await caches.open(CACHE)).put(`${base}__key`, new Response(e.data.key));
     } catch (err) { answer = err instanceof TypeError || /HTTP/.test(err.message) ? "error" : "wrong"; }
     e.ports[0].postMessage(answer);
+    // PDFを出す部品は先に取っておく。通信のない所で初めて問題を開いても表示できるように
+    if (answer !== "ok") return;
+    const parts = Object.keys(open.files).filter((n) => n.startsWith("chunks/") || n === "pdf.worker.js");
+    for (const n of parts) await stored(`e/${open.files[n][0]}`).catch(() => {});
   })());
 });
 const SHELL = new Set(["", "index.html", "boot.js", "icon.png"]);
